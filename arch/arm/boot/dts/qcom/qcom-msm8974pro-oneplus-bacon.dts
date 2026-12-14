@@ -624,3 +624,72 @@
 	extcon = <&smbb>;
 	qcom,init-seq = /bits/ 8 <0x1 0x64>;
 };
+
+/*
+ * Rear camera — Sony IMX214 on CCI master 0 / CSIPHY0.
+ * Values confirmed from OPO stock kernel (project 15055_HW_11):
+ *   cam_vana = pm8941_l17 (2.85V) -> vdda
+ *   cam_vio  = pm8941_lvs3 (1.8V)  -> vdddo
+ *   cam_vdig = pm8941_l3 (1.225V)  -> vddd   (regulator, NOT gpio — per OPO stock)
+ *   GPIO 15 = MCLK0, GPIO 90 = CAM_RESET0 (enable-gpios), GPIO 89 = CAM_STANDBY0.
+ *   mount-angle 90.
+ */
+&tlmm {
+	cam_mclk0_default: cam-mclk0-default-state {
+		pins = "gpio15";
+		function = "cam_mclk0";
+		bias-disable;
+	};
+};
+
+&camss {
+	status = "okay";
+
+	vdda-supply = <&pm8941_l12>;
+
+	ports {
+		port@0 {
+			reg = <0>;
+			csiphy0_ep: endpoint {
+				clock-lanes = <1>;
+				data-lanes = <0 2 3 4>;
+				remote-endpoint = <&imx214_ep>;
+			};
+		};
+	};
+};
+
+&cci {
+	status = "okay";
+};
+
+&cci_i2c0 {
+	imx214: camera-sensor@10 {
+		compatible = "sony,imx214";
+		reg = <0x10>;
+
+		clocks = <&mmcc CAMSS_MCLK0_CLK>;
+		clock-frequency = <24000000>;
+
+		pinctrl-names = "default";
+		pinctrl-0 = <&cam_mclk0_default>;
+
+		vdda-supply = <&pm8941_l17>;
+		vddd-supply = <&pm8941_l3>;
+		vdddo-supply = <&pm8941_lvs3>;
+
+		enable-gpios = <&tlmm 90 GPIO_ACTIVE_HIGH>;
+
+		orientation = <1>;
+		rotation = <90>;
+
+		port {
+			imx214_ep: endpoint {
+				clock-lanes = <1>;
+				data-lanes = <0 2 3 4>;
+				link-frequencies = /bits/ 64 <600000000>;
+				remote-endpoint = <&csiphy0_ep>;
+			};
+		};
+	};
+};
