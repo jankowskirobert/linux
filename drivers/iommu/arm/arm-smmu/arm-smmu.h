@@ -37,6 +37,14 @@
 #define ARM_SMMU_sCR0_GFIE		BIT(2)
 #define ARM_SMMU_sCR0_GFRE		BIT(1)
 #define ARM_SMMU_sCR0_CLIENTPD		BIT(0)
+/* Backported for qcom_iommu MSM8974 support */
+#define ARM_SMMU_sCR0_SMCFCFG		BIT(21)
+#define ARM_SMMU_sCR0_STALLD		BIT(8)
+#define ARM_SMMU_GR0_sCR2		0x8
+#define ARM_SMMU_GR0_sGFAR		0x40
+#define ARM_SMMU_GR0_sGFSRRESTORE	0x4c
+#define ARM_SMMU_S2CR_NSCFG		GENMASK(19, 18)
+#define ARM_SMMU_S2CR_MEMATTR		GENMASK(15, 12)
 
 /* Auxiliary Configuration register */
 #define ARM_SMMU_GR0_sACR		0x10
