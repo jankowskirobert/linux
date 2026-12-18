@@ -561,7 +561,7 @@ static struct iommu_domain *qcom_iommu_domain_alloc_paging(struct device *dev)
 	 * We can't really do anything meaningful until we've added a
 	 * master.
 	 */
-	qcom_domain = kzalloc_obj(*qcom_domain);
+	qcom_domain = kzalloc(sizeof(*qcom_domain), GFP_KERNEL);
 	if (!qcom_domain)
 		return NULL;
 
@@ -592,7 +592,7 @@ static void qcom_iommu_domain_free(struct iommu_domain *domain)
 }
 
 static int qcom_iommu_attach_dev(struct iommu_domain *domain,
-				 struct device *dev, struct iommu_domain *old)
+				 struct device *dev)
 {
 	struct qcom_iommu_dev *qcom_iommu = dev_iommu_priv_get(dev);
 	struct qcom_iommu_domain *qcom_domain = to_qcom_iommu_domain(domain);
@@ -621,18 +621,18 @@ static int qcom_iommu_attach_dev(struct iommu_domain *domain,
 }
 
 static int qcom_iommu_identity_attach(struct iommu_domain *identity_domain,
-				      struct device *dev,
-				      struct iommu_domain *old)
+				      struct device *dev)
 {
+	struct iommu_domain *domain = iommu_get_domain_for_dev(dev);
 	struct qcom_iommu_domain *qcom_domain;
 	struct iommu_fwspec *fwspec = dev_iommu_fwspec_get(dev);
 	struct qcom_iommu_dev *qcom_iommu = dev_iommu_priv_get(dev);
 	unsigned int i;
 
-	if (old == identity_domain || !old)
+	if (domain == identity_domain || !domain)
 		return 0;
 
-	qcom_domain = to_qcom_iommu_domain(old);
+	qcom_domain = to_qcom_iommu_domain(domain);
 	if (WARN_ON(!qcom_domain->iommu))
 		return -EINVAL;
 
