@@ -2352,12 +2352,52 @@
 				 <&mmcc MDSS_AXI_CLK>;
 			clock-names = "iface", "bus";
 			power-domains = <&mmcc MDSS_GDSC>;
+			qcom,iommu-secure-id = <1>;
 
 			/* MDP_0 */
 			iommu-ctx@0 {
 				compatible = "qcom,msm-iommu-v1-ns";
 				reg = <0x0 0x1000>;
 				interrupts = <GIC_SPI 47 IRQ_TYPE_LEVEL_HIGH>;
+			};
+		};
+
+		/*
+		 * The Venus IOMMU carries a secure context (v1-sec). Its probe
+		 * is what triggers qcom_iommu_sec_ptbl_init(), allocating the
+		 * global TrustZone secure page-table pool that the secure MDP
+		 * IOMMU instance (sec_id=1) needs before it can translate. Match
+		 * victara/upstream: without this node the pool is never created,
+		 * so the MDP secure context bank cannot translate and DSI/MDP
+		 * DMA stalls (-110) with a black display.
+		 */
+		venus_iommu: iommu@fdc84000 {
+			compatible = "qcom,msm8974-venus-iommu";
+			reg = <0xfdc84000 0x2600>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			#iommu-cells = <1>;
+			ranges = <0 0xfdc8c000 0x3000>;
+
+			clocks = <&mmcc VENUS0_AHB_CLK>,
+				 <&mmcc VENUS0_AXI_CLK>,
+				 <&mmcc VENUS0_VCODEC0_CLK>;
+			clock-names = "iface", "bus", "tbu";
+			power-domains = <&mmcc VENUS0_GDSC>;
+			qcom,iommu-secure-id = <0>;
+
+			/* VENUS_NS */
+			iommu-ctx@0 {
+				compatible = "qcom,msm-iommu-v1-ns";
+				reg = <0x0 0x1000>;
+				interrupts = <GIC_SPI 42 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			/* VENUS_FW */
+			iommu-ctx@2000 {
+				compatible = "qcom,msm-iommu-v1-sec";
+				reg = <0x2000 0x1000>;
+				interrupts = <GIC_SPI 42 IRQ_TYPE_LEVEL_HIGH>;
 			};
 		};
 
