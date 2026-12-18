@@ -2404,7 +2404,6 @@ static struct gdsc oxili_gdsc = {
 		.name = "oxili",
 	},
 	.pwrsts = PWRSTS_OFF_ON,
-	.flags = ALWAYS_ON,
 };
 
 static struct gdsc oxilicx_gdsc = {
@@ -2414,7 +2413,6 @@ static struct gdsc oxilicx_gdsc = {
 	},
 	.parent = &oxili_gdsc.pd,
 	.pwrsts = PWRSTS_OFF_ON,
-	.flags = ALWAYS_ON,
 };
 
 static struct gdsc oxili_cx_gdsc_msm8226 = {
