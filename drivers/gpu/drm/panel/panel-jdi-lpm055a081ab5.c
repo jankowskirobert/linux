@@ -390,6 +390,16 @@ static int jdi_panel_add(struct jdi_panel *jdi)
 		       DRM_MODE_CONNECTOR_DSI);
 	jdi->base.prepare_prev_first = true;
 
+	/*
+	 * Hook up the DT-described backlight (TI LM3630A) so the DRM panel
+	 * core turns it off on drm_panel_disable() and back on at enable.
+	 * Without this the panel blanks (DPMS off) but the backlight stays
+	 * lit, leaving a black-but-backlit screen.
+	 */
+	ret = drm_panel_of_backlight(&jdi->base);
+	if (ret)
+		return ret;
+
 	drm_panel_add(&jdi->base);
 
 	return 0;
