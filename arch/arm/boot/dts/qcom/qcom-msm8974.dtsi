@@ -2352,7 +2352,6 @@
 				 <&mmcc MDSS_AXI_CLK>;
 			clock-names = "iface", "bus";
 			power-domains = <&mmcc MDSS_GDSC>;
-			qcom,iommu-secure-id = <1>;
 
 			/* MDP_0 */
 			iommu-ctx@0 {
